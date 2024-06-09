@@ -18,7 +18,7 @@ All other things being equal, your API SHOULD be fast. Make commands execute as 
 
 ### Efficient encoding
 
-You SHOULD use the most efficient encoding possible for data being transmitted on the wire (unless this comes at a high performance cost, for example there is no need to apply compression and this may even be harmful to overall performance accounting for the CPU required to compress/decompress on each end) to reduce communication/processing overhead and improve throughput on lower bandwidth links such as VPNs.
+You SHOULD use the most efficient binary encoding possible for data being transmitted on the wire (unless this comes at a high performance cost, for example there is no need to apply compression and this may even be harmful to overall performance accounting for the CPU required to compress/decompress on each end) to reduce communication/processing overhead and improve throughput on lower bandwidth links such as VPNs. You SHOULD zero-pad multi-byte samples (e.g. 12 bits) to an integer number of bytes per sample. You SHOULD NOT pack analog samples across bytes (for example, packing two 12-bit samples into three bytes).
 
 You SHOULD use SCPI binary data blocks for analog or digital waveform data (if this data is being sent in-band rather than via a separate socket as discussed later in this documment) and SHOULD NOT encode or frame the data in any way within these blocks other than providing a header with sample rate, gain/offset, or other related metadata.
 
