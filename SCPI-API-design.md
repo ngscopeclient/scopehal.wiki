@@ -104,7 +104,7 @@ SCPI channel names SHOULD be consistent with instrument front panel port numberi
 
 Your API SHOULD be designed for discoverability: the same command set is likely used across a range of products in a line with different capabilities, and the user may wish to use the same tooling across multiple products in the line.
 
-Your API SHOULD provide commands to query the available values for sample rate, memory depth, bandwidth limiters, and other values whose valid range varies across products. Your API SHOULD also allow querying limits for channel v/div and offset based on the currently attached probe and channel termination configuration.
+Your API SHOULD provide commands to query the available values for sample rate, memory depth, bandwidth limiters, and other values whose valid range varies across products. Your API SHOULD also allow querying limits for channel v/div and offset based on the currently attached probe and channel termination configuration. Your API SHOULD provide a command to list installed hardware/software options so client software knows, for example, which protocol triggers are available for use.
 
 # When is SCPI not enough?
 
