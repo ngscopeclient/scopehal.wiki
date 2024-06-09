@@ -68,7 +68,7 @@ Things go wrong, this is a fact of life. Users send commands that are not well f
 
 Commands which fail SHOULD fail quickly, without any sort of multi-second timeout, whenever possible.
 
-You SHOULD have an error log with a documented mechanism for seeing a list of all commands sent by the user which the instrument was unable to execute for some reason. This error log MAY be a file on the instrument filesystem, a list displayed in the front panel GUI, a buffer which is queried over SCPI, or any other means you consider appropriate. Entries in the log SHOULD be timestamped so the user can determine when the error occurred. The log SHOULD be possible to clear so the user can easily pay attention to errors from a specific test or piece of software and ignore prior errors.
+You SHOULD have an error log with a documented mechanism for seeing a list of all commands sent by the user which the instrument was unable to execute for some reason, as well as the reason this command was not accepted (bad syntax, not a recognized command, incorrect type of probe, option not installed, etc). This error log MAY be a file on the instrument filesystem, a list displayed in the front panel GUI, a buffer which is queried over SCPI, or any other means you consider appropriate. Entries in the log SHOULD be timestamped so the user can determine when the error occurred. The log SHOULD be possible to clear so the user can easily pay attention to errors from a specific test or piece of software and ignore prior errors.
 
 Commands which do not normally return a value SHOULD NOT return any data to the user on failure, for example avoid the scenario shown below:
 
