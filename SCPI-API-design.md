@@ -22,7 +22,7 @@ You SHOULD use the most efficient binary encoding possible for data being transm
 
 You SHOULD use SCPI binary data blocks for analog or digital waveform data (if this data is being sent in-band rather than via a separate socket as discussed later in this documment) and SHOULD NOT encode or frame the data in any way within these blocks other than providing a header with sample rate, gain/offset, or other related metadata.
 
-For example, you SHOULD NOT have waveform data encoded as ASCII digits, base64 encoded binary data. XML CDATA blocks, etc. Digital channel data should be packed 8 binary (8 bits per byte), however both interleaved (one byte encodes one sample from each of eight channels) and sequential (one byte encodes eight consecutive samples from one channel) representations are equally acceptable.
+For example, you SHOULD NOT have waveform data encoded as ASCII digits, base64 encoded binary data. XML CDATA blocks, etc. Digital channel data should be packed binary (8 bits per byte), however both interleaved (one byte encodes one sample from each of eight channels) and sequential (one byte encodes eight consecutive samples from one channel) representations are equally acceptable.
 
 You SHOULD have all instrument features directly exposed to SCPI via documented commands. You SHOULD NOT have a SCPI command which executes tunneled Python, VBScript, shell commands, or similar as the only way to access some features. You SHOULD NOT have undocumented commands for infrequently used functionality.
 
