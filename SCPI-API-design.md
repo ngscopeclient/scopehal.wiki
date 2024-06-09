@@ -16,6 +16,16 @@ If you wish to provide an interactive shell for SCPI (including features such as
 
 All other things being equal, your API SHOULD be fast. Make commands execute as quickly as possible; you SHOULD avoid unnecessary round trips in the API design.
 
+### Efficient encoding
+
+You SHOULD use the most efficient encoding possible for data being transmitted on the wire (unless this comes at a high performance cost, for example there is no need to apply compression) to reduce communication/processing overhead and improve throughput on lower bandwidth links such as VPNs.
+
+You SHOULD use SCPI binary data blocks for analog or digital waveform data (if this data is being sent in-band rather than via a separate socket as discussed later in this documment) and SHOULD NOT encode or frame the data in any way within these blocks other than providing a header with sample rate, gain/offset, or other related metadata.
+
+For example, you SHOULD NOT have waveform data encoded as ASCII digits, base64 encoded binary data. XML CDATA blocks, etc. Digital channel data should be packed 8 binary (8 bits per byte), however both interleaved (one byte encodes one sample from each of eight channels) and sequential (one byte encodes eight consecutive samples from one channel) representations are equally acceptable.
+
+You SHOULD have all instrument features directly exposed to SCPI via documented commands. You SHOULD NOT have a SCPI command which executes tunneled Python, VBScript, shell commands, or similar as the only way to access some features. You SHOULD NOT have undocumented commands for infrequently used functionality.
+
 ### Pipelining
 
 You SHOULD support pipelined transactions (sending multiple commands which execute in sequence as the instrument is ready for them, then sending replies in sequence if necessary). This provides a huge performance boost especially over higher latency connections such as Wi-Fi or VPNs. Do not
@@ -56,6 +66,8 @@ If the user sends a query and disconnects before reading the reply, the reply SH
 
 Things go wrong, this is a fact of life. Users send commands that are not well formed, or are not valid for the current instrument state (e.g. attempting to auto-zero a differential probe when none is connected).
 
+Commands which fail SHOULD fail quickly, without any sort of multi-second timeout, whenever possible.
+
 You SHOULD have an error log with a documented mechanism for seeing a list of all commands sent by the user which the instrument was unable to execute for some reason. This error log MAY be a file on the instrument filesystem, a list displayed in the front panel GUI, a buffer which is queried over SCPI, or any other means you consider appropriate. Entries in the log SHOULD be timestamped so the user can determine when the error occurred. The log SHOULD be possible to clear so the user can easily pay attention to errors from a specific test or piece of software and ignore prior errors.
 
 Commands which do not normally return a value SHOULD NOT return any data to the user on failure, for example avoid the scenario shown below:
@@ -77,5 +89,15 @@ Commands which may fail with an error response SHOULD be documented as such. The
 Any command sending a reply when not expected, or query not sending a reply when expected, will lead to the client desynchronizing with the instrument.
 
 ## Consistency / orthogonality
+
+Commands which do similar things SHOULD use similar syntax. For example, enabling a MSO channel or an analog channel SHOULD use similar command structure. Commands SHOULD use the same names to refer to channels or objects: channel 1 MAY be referred to as "C1" or "CH1" or "CHAN1" or anything else along these lines, but you SHOULD NOT require the user to mix these for different commands. You MAY accept multiple names for the same channel as long as they are all legal to use in any command to refer to that channel.
+
+For example, avoid requiring the scenario shown below:
+```
+C1:VDIV 1.25
+CHAN1:OFFS 3.14
+```
+
+SCPI channel names SHOULD be consistent with instrument front panel port numbering, in both naming and zero vs one-based indexing. For example, you SHOULD NOT have the first channel be called C1 in the API but RX0 on the front panel, or vice versa.
 
 # When is SCPI not enough?
