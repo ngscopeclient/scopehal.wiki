@@ -68,7 +68,7 @@ Things go wrong, this is a fact of life. Users send commands that are not well f
 
 Commands which fail SHOULD fail quickly, without any sort of multi-second timeout, whenever possible.
 
-You SHOULD have an error log with a documented mechanism for seeing a list of all commands sent by the user which the instrument was unable to execute for some reason, as well as the reason this command was not accepted (bad syntax, not a recognized command, incorrect type of probe, option not installed, etc). This error log MAY be a file on the instrument filesystem, a list displayed in the front panel GUI, a buffer which is queried over SCPI, or any other means you consider appropriate. Entries in the log SHOULD be timestamped so the user can determine when the error occurred. The log SHOULD be possible to clear so the user can easily pay attention to errors from a specific test or piece of software and ignore prior errors.
+You SHOULD have an error log with a documented mechanism for seeing a list of all commands sent by the user which the instrument was unable to execute for some reason, as well as the reason this command was not accepted (bad syntax, not a recognized command, incorrect type of probe, option not installed, value out of range, etc). This error log MAY be a file on the instrument filesystem, a list displayed in the front panel GUI, a buffer which is queried over SCPI, or any other means you consider appropriate. Entries in the log SHOULD be timestamped so the user can determine when the error occurred. The log SHOULD be possible to clear so the user can easily pay attention to errors from a specific test or piece of software and ignore prior errors.
 
 Commands which do not normally return a value SHOULD NOT return any data to the user on failure, for example avoid the scenario shown below:
 
@@ -99,6 +99,12 @@ CHAN1:OFFS 3.14
 ```
 
 SCPI channel names SHOULD be consistent with instrument front panel port numbering, in both naming and zero vs one-based indexing. For example, you SHOULD NOT have the first channel be called C1 in the API but RX0 on the front panel, or vice versa.
+
+## Discoverability
+
+Your API SHOULD be designed for discoverability: the same command set is likely used across a range of products in a line with different capabilities, and the user may wish to use the same tooling across multiple products in the line.
+
+Your API SHOULD provide commands to query the available values for sample rate, memory depth, bandwidth limiters, and other values whose valid range varies across products. Your API SHOULD also allow querying limits for channel v/div and offset based on the currently attached probe and channel termination configuration.
 
 # When is SCPI not enough?
 
