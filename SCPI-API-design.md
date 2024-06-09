@@ -101,3 +101,13 @@ CHAN1:OFFS 3.14
 SCPI channel names SHOULD be consistent with instrument front panel port numbering, in both naming and zero vs one-based indexing. For example, you SHOULD NOT have the first channel be called C1 in the API but RX0 on the front panel, or vice versa.
 
 # When is SCPI not enough?
+
+SCPI generally lends itself to in-band transmission of sample data and a polling-based workflow in which the client must poll the instrument for trigger status, then request the data from the instrument, then re-arm the trigger.
+
+This forces many round trips on high latency connections such as VPNs, dramatically limiting achievable WFM/s even at shallow memory depths.
+
+Our preferred alternative, which has been implemented successfully by two instrument vendors as of this writing, is to separate the control plane (with its strict request/response model) from the (largely unidirectional) data plane on separate sockets. This is generally done via a publish/subscribe model in which clients subscribe to data from specific instrument channels via SCPI, then the instrument publishes that data to them via the data-plane socket.
+
+This allows the instrument to gather data from all channels of interest when a trigger event occurs, send to the client in a "push" flow without needing to wait for a round trip, then immediately re-arm the trigger - perhaps even before the first waveform data packets have reached the client's network interface.
+
+We have successfully used this flow to stream 60 WFM/s from an oscilloscope in Seattle to a client in New York over an LTE VPN connection with around 200ms latency (so approximately twelve consecutive waveforms in flight across the Internet between scope and client).
