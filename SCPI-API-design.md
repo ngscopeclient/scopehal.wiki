@@ -106,6 +106,12 @@ Your API SHOULD be designed for discoverability: the same command set is likely 
 
 Your API SHOULD provide commands to query the available values for sample rate, memory depth, bandwidth limiters, and other values whose valid range varies across products. Your API SHOULD also allow querying limits for channel v/div and offset based on the currently attached probe and channel termination configuration. Your API SHOULD provide a command to list installed hardware/software options so client software knows, for example, which protocol triggers are available for use.
 
+## Synchronization
+
+Triggering commands SHOULD provide a means to determine the actual instrument trigger state, including any processing latency or pre-trigger delay within the acquisition board. In other words, if the "get trigger status" command indicates the trigger is armed, the instrument SHOULD be able to act upon a trigger edge immediately. You SHOULD NOT return a status of "trigger armed" if the arm command has been partially executed, but the instrument is still acquiring pre-trigger samples or otherwise not ready to trigger.
+
+This is necessary to ensure that multi-instrument setups or software-driven DUT setups can arm all instruments and then activate the desired stimulus immediately.
+
 # When is SCPI not enough?
 
 SCPI generally lends itself to in-band transmission of sample data and a polling-based workflow in which the client must poll the instrument for trigger status, then request the data from the instrument, then re-arm the trigger.
